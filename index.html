@@ -63,7 +63,23 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 }
 
 /* ---------- HUD ---------- */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;transition:opacity .35s ease}
+#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.18}
+/* 触屏紧凑 HUD */
+body.touch-hud .hud-cluster.left{width:min(210px,36vh)}
+body.touch-hud .hud-cluster.right{width:min(150px,26vh)}
+body.touch-hud #statPanel{padding:6px 8px}
+body.touch-hud .bar{height:8px}
+body.touch-hud .xp-bar,body.touch-hud .shield-bar,body.touch-hud .ult-bar{height:5px}
+body.touch-hud .hud-label{display:none}
+body.touch-hud .hud-nums{font-size:10px}
+body.touch-hud .hud-nums b{font-size:11px}
+body.touch-hud #realmPanel{padding:6px 8px;gap:3px}
+body.touch-hud #realmText{font-size:12px}
+body.touch-hud #levelText{font-size:9px}
+body.touch-hud .stat-line{font-size:9.5px}
+body.touch-hud .stat-line b{font-size:10px}
+body.touch-hud .stat-line:last-child{display:none}
 .hud-panel{
   position:relative;
   background:linear-gradient(165deg, rgba(17,27,38,.86), rgba(8,13,20,.78));
@@ -989,7 +1005,7 @@ const G = {
   boss: null, bossKills: 0, bossPingT: 0,
   ult: { charge: 0, max: 100, ready: false, castT: 0 }, ultFx: null, soldiers: [], hazards: [],
   shadows: [], tornados: [], vortices: [],
-  flash: null, trail: [], novaInterval: 4, errCount: 0, load: 16, partCap: 420, zoom: 1,
+  flash: null, trail: [], novaInterval: 4, errCount: 0, load: 16, partCap: 420, zoom: 1, hudIdleT: 0,
   wave: 0, spawnT: 1.2, novaT: 0, shieldT: 0, lotusTick: 0, petalT: 0,
   kills: 0, lastAim: -Math.PI / 2
 };
@@ -1775,6 +1791,8 @@ function hurtPlayer(dmg, srcx, srcy) {
     G.shakeT = 0.35; G.shakeMag = REDUCED ? 3 : 8;
     G.hitstop = Math.max(G.hitstop, 0.05);
     flashScreen('#b43b2f', 0.2, 0.2);
+    $('#hud').classList.remove('hud-dim');
+    G.hudIdleT = -2;
     const a = Math.atan2(p.y - srcy, p.x - srcx);
     p.x += Math.cos(a) * 14; p.y += Math.sin(a) * 14;
     SFX.hurt();
@@ -2115,6 +2133,16 @@ function update(dtRaw) {
   if (mx !== 0 || my !== 0) {
     G.trail.push({ x: p.x, y: p.y, life: 0.28, maxLife: 0.28 });
     if (G.trail.length > 14) G.trail.shift();
+  }
+  /* HUD 智能淡出：移动时淡化，停手后恢复（触屏设备） */
+  if (COARSE_POINTER) {
+    if (mx !== 0 || my !== 0) {
+      G.hudIdleT = 0;
+      $('#hud').classList.add('hud-dim');
+    } else {
+      G.hudIdleT += dt;
+      if (G.hudIdleT > 1.4) $('#hud').classList.remove('hud-dim');
+    }
   }
 
   /* 自动施展仙法 */
@@ -4245,6 +4273,7 @@ $('#ultBtn').addEventListener('pointerdown', e => {
 
 /* ---------------- 移动端横屏引导 ---------------- */
 const COARSE_POINTER = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+document.body.classList.toggle('touch-hud', COARSE_POINTER);
 G.zoom = COARSE_POINTER ? 0.68 : 1;
 resize();
 function enableForceLandscape() {
