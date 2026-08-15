@@ -1347,8 +1347,8 @@ function spawnAtEdge(type) {
 function spawnBoss() {
   const p = G.player;
   const a = rand(0, TAU), d = Math.hypot(W, H) / (G.zoom || 1) * 0.5 + 70;
-  /* 妖王总血量 ×2 */
-  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 2;
+  /* 妖王总血量 ×1.6 */
+  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 1.6;
   const dmgMul = 1 + (G.wave - 1) * 0.04;
   const idx = Math.max(0, Math.floor(G.wave / 4) - 1) % BOSSES.length;
   const B = BOSSES[idx];
