@@ -3617,18 +3617,22 @@ function drawProj(pr) {
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(0, 0, pr.r + 4, 0, TAU); ctx.stroke();
   } else if (pr.type === 'ultSword') {
-    ctx.rotate(Math.PI / 2);
-    let g = ctx.createLinearGradient(0, -34, 0, 12);
+    /* 剑尖朝下，竖直插落 */
+    let g = ctx.createLinearGradient(0, -34, 0, 14);
     g.addColorStop(0, 'rgba(190,235,245,0)');
-    g.addColorStop(0.6, 'rgba(190,235,245,.55)');
+    g.addColorStop(0.55, 'rgba(190,235,245,.55)');
     g.addColorStop(1, '#eef7fa');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, -30); ctx.lineTo(-3.4, 4); ctx.lineTo(0, 14); ctx.lineTo(3.4, 4);
+    ctx.moveTo(0, 14); ctx.lineTo(-3.4, 3); ctx.lineTo(0, -30); ctx.lineTo(3.4, 3);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(220,245,255,.8)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
+    /* 剑格 */
+    ctx.strokeStyle = 'rgba(190,235,245,.7)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(4, -24); ctx.stroke();
   } else if (pr.type === 'seal') {
     ctx.fillStyle = '#e8d27a';
     ctx.strokeStyle = '#b43b2f';
