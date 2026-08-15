@@ -2136,7 +2136,7 @@ function update(dtRaw) {
     if (G.trail.length > 14) G.trail.shift();
   }
   /* HUD 智能淡出：移动时淡化，停手后恢复（触屏设备） */
-  if (COARSE_POINTER) {
+  if (TOUCH_MODE) {
     if (mx !== 0 || my !== 0) {
       G.hudIdleT = 0;
       $('#hud').classList.add('hud-dim');
@@ -4273,9 +4273,19 @@ $('#ultBtn').addEventListener('pointerdown', e => {
 });
 
 /* ---------------- 移动端横屏引导 ---------------- */
-const COARSE_POINTER = matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
-document.body.classList.toggle('touch-hud', COARSE_POINTER);
-G.zoom = COARSE_POINTER ? 0.68 : 1;
+/* 触屏模式：按实际输入设备动态判断（首次手指触摸=手机，鼠标=桌面） */
+let TOUCH_MODE = matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
+function applyTouchMode(on) {
+  TOUCH_MODE = on;
+  document.body.classList.toggle('touch-hud', TOUCH_MODE);
+  G.zoom = TOUCH_MODE ? 0.68 : 1;
+  resize();
+}
+applyTouchMode(TOUCH_MODE);
+addEventListener('pointerdown', e => {
+  const t = e.pointerType === 'touch';
+  if (t !== TOUCH_MODE) applyTouchMode(t);
+}, true);
 resize();
 function enableForceLandscape() {
   sessionStorage.setItem('wd_force_landscape', '1');
@@ -4289,7 +4299,7 @@ function disableForceLandscape() {
 }
 function syncRotateTip() {
   const keep = sessionStorage.getItem('wd_keep_portrait') === '1';
-  if (COARSE_POINTER && isPortrait() && !isForceLandscape() && !keep) $('#rotateTip').classList.remove('hidden');
+  if (TOUCH_MODE && isPortrait() && !isForceLandscape() && !keep) $('#rotateTip').classList.remove('hidden');
   else $('#rotateTip').classList.add('hidden');
 }
 function syncOrientation() {
