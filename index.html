@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="问道·斩妖录 —— 国风仙侠肉鸽游戏，网页版，点击即玩。">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>问道·斩妖录｜国风仙侠肉鸽</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230d1520'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23d3ae63' font-family='serif'%3E问%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,8 +68,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 .hud-cluster,#pauseBtn,#ultBtn{transition:opacity .3s ease}
-/* HUD 智能淡出：移动时保留80%不透明（透明20%） */
-#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.8}
+/* HUD 智能淡出：移动时保留75%不透明（透明25%） */
+#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.75}
 /* 触屏模式：HUD 与地图缩放倍率一致（0.68），左上角框宽度为原始70%（仅手机端） */
 body.touch-hud .hud-cluster.left{width:min(174px,40.6vw);transform:scale(.68);transform-origin:top left}
 body.touch-hud .hud-cluster.right{transform:scale(.68);transform-origin:top right}
@@ -661,7 +664,7 @@ const SFX = {
   },
   setMuted(m) {
     this.muted = m;
-    if (this.ctx && this.bgm.gain) this.bgm.gain.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.35);
+    if (this.ctx && this.bgm.gain) this.bgm.gain.gain.setTargetAtTime(m ? 0 : 0.7, this.ctx.currentTime, 0.35);
   },
   /* ---------- 背景音乐：古琴散音 + 回声 + 低音长吟 + 风 -------- */
   startBgm() {
@@ -669,7 +672,7 @@ const SFX = {
     this.bgm.started = true;
     const c = this.ctx, bg = this.bgm;
     bg.gain = c.createGain();
-    bg.gain.gain.value = this.muted ? 0 : 0.8;
+    bg.gain.gain.value = this.muted ? 0 : 0.7;
     bg.gain.connect(this.out);
     /* 回声链 */
     bg.delay = c.createDelay(1.5);
@@ -758,9 +761,9 @@ const SFX = {
     o.type = type;
     o.frequency.setValueAtTime(Math.max(20, f0), t);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    /* 所有声音统一 0.8 */
+    /* 主音色 0.5 */
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.8, t + 0.012);
+    g.gain.linearRampToValueAtTime(0.5, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(this.out);
     o.start(t); o.stop(t + dur + 0.05);
@@ -771,7 +774,7 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
     const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.8, t);
+    g.gain.setValueAtTime(0.4, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(this.out);
     src.start(t); src.stop(t + dur + 0.05);
@@ -785,7 +788,7 @@ const SFX = {
     f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.8, t + dur * 0.35);
+    g.gain.linearRampToValueAtTime(0.4, t + dur * 0.35);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(this.out);
     src.start(t); src.stop(t + dur + 0.05);
