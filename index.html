@@ -1324,8 +1324,8 @@ function pickEnemyType() {
 }
 function spawnEnemy(type, x, y, fromBoss) {
   const T = ETYPES[type];
-  /* 后期血量成长：波次系数 0.20，时间项封顶 1.4；小怪总血量 ×3.5 */
-  const hpMul = (1 + (G.wave - 1) * 0.20 + Math.min(1.4, G.runTime * 0.0024)) * 3.5;
+  /* 后期血量成长：波次系数 0.20，时间项封顶 1.4；小怪总血量 ×2.5 */
+  const hpMul = (1 + (G.wave - 1) * 0.20 + Math.min(1.4, G.runTime * 0.0024)) * 2.5;
   const dmgMul = 1 + (G.wave - 1) * 0.07 + G.runTime * 0.0012;
   const spdMul = 1 + Math.min(0.5, G.runTime * 0.002);
   const elite = !fromBoss && G.wave >= 3 && Math.random() < 0.07;
@@ -1347,8 +1347,8 @@ function spawnAtEdge(type) {
 function spawnBoss() {
   const p = G.player;
   const a = rand(0, TAU), d = Math.hypot(W, H) / (G.zoom || 1) * 0.5 + 70;
-  /* 妖王总血量 ×6 */
-  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 6;
+  /* 妖王总血量 ×5 */
+  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 5;
   const dmgMul = 1 + (G.wave - 1) * 0.04;
   const idx = Math.max(0, Math.floor(G.wave / 4) - 1) % BOSSES.length;
   const B = BOSSES[idx];
@@ -1600,15 +1600,15 @@ function castUltimate() {
   if (p.cls === 'sword') {
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * TAU;
-      G.projs.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 12, type: 'blade', dmg: p.dmg * p.dmgMul * 0.8 * p.ultDmgMul * 0.5, life: 1.6, pierce: 6, hit: [], dead: false, seed: Math.random() * 10 });
+      G.projs.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 12, type: 'blade', dmg: p.dmg * p.dmgMul * 0.8 * p.ultDmgMul * 0.75, life: 1.6, pierce: 6, hit: [], dead: false, seed: Math.random() * 10 });
     }
   } else if (p.cls === 'mage') {
-    G.novas.push({ x: p.x, y: p.y, r: 8, maxR: 300, dmg: p.dmg * p.dmgMul * 0.95 * p.ultDmgMul * 0.5, hit: [], dead: false, kind: 'fire' });
-    G.novas.push({ x: p.x, y: p.y, r: 8, maxR: 200, dmg: p.dmg * p.dmgMul * 0.7 * p.ultDmgMul * 0.5, hit: [], dead: false, kind: 'fire' });
+    G.novas.push({ x: p.x, y: p.y, r: 8, maxR: 300, dmg: p.dmg * p.dmgMul * 0.95 * p.ultDmgMul * 0.75, hit: [], dead: false, kind: 'fire' });
+    G.novas.push({ x: p.x, y: p.y, r: 8, maxR: 200, dmg: p.dmg * p.dmgMul * 0.7 * p.ultDmgMul * 0.75, hit: [], dead: false, kind: 'fire' });
   } else {
     for (let i = 0; i < 8; i++) {
       const a = i / 8 * TAU;
-      G.projs.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: 8, type: 'seal', dmg: p.dmg * p.dmgMul * 0.6 * p.ultDmgMul * 0.5, life: 1.5, hit: [], dead: false, seed: Math.random() * 10 });
+      G.projs.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: 8, type: 'seal', dmg: p.dmg * p.dmgMul * 0.6 * p.ultDmgMul * 0.75, life: 1.5, hit: [], dead: false, seed: Math.random() * 10 });
     }
   }
 }
@@ -1637,11 +1637,11 @@ function updateUlt(dt) {
     if (fx.tick <= 0) {
       fx.tick = 0.09;
       for (let i = 0; i < 2; i++) {
-        G.projs.push({ x: p.x + rand(-250, 250), y: p.y - rand(360, 540), vx: 0, vy: 820, r: 8, type: 'ultSword', dmg: p.dmg * p.dmgMul * 0.6 * p.ultDmgMul * 0.5, life: 2.2, pierce: 9, hit: [], dead: false, seed: Math.random() * 10 });
+        G.projs.push({ x: p.x + rand(-250, 250), y: p.y - rand(360, 540), vx: 0, vy: 820, r: 8, type: 'ultSword', dmg: p.dmg * p.dmgMul * 0.6 * p.ultDmgMul * 0.75, life: 2.2, pierce: 9, hit: [], dead: false, seed: Math.random() * 10 });
       }
       if (Math.random() < 0.3) {
         const a = rand(0, TAU);
-        G.projs.push({ x: p.x + Math.cos(a) * 40, y: p.y + Math.sin(a) * 40, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 12, type: 'blade', dmg: p.dmg * p.dmgMul * 0.7 * p.ultDmgMul * 0.5, life: 1.4, pierce: 6, hit: [], dead: false, seed: Math.random() * 10 });
+        G.projs.push({ x: p.x + Math.cos(a) * 40, y: p.y + Math.sin(a) * 40, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 12, type: 'blade', dmg: p.dmg * p.dmgMul * 0.7 * p.ultDmgMul * 0.75, life: 1.4, pierce: 6, hit: [], dead: false, seed: Math.random() * 10 });
       }
     }
   } else if (fx.kind === 'mage') {
@@ -1649,7 +1649,7 @@ function updateUlt(dt) {
     if (fx.tick <= 0) {
       fx.tick = 0.16;
       const tx = p.x + rand(-260, 260), ty = p.y + rand(-260, 260);
-      G.projs.push({ x: tx, y: p.y - 520, vx: 0, vy: 640, r: 13, type: 'meteor', targetY: ty, dmg: p.dmg * p.dmgMul * 0.8 * p.ultDmgMul * 0.5, life: 2.4, hit: [], dead: false, seed: Math.random() * 10 });
+      G.projs.push({ x: tx, y: p.y - 520, vx: 0, vy: 640, r: 13, type: 'meteor', targetY: ty, dmg: p.dmg * p.dmgMul * 0.8 * p.ultDmgMul * 0.75, life: 2.4, hit: [], dead: false, seed: Math.random() * 10 });
       for (let i = 0; i < 2; i++) {
         const a = rand(0, TAU), d = rand(60, 260);
         G.parts.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d, vx: rand(-20, 20), vy: rand(-90, -30), life: rand(0.3, 0.6), maxLife: 0.6, size: rand(1.5, 3), color: '#ffb066', type: 'ember', rot: 0, vr: 0, dead: false });
@@ -1679,7 +1679,7 @@ function updateUlt(dt) {
         for (const e of G.enemies) {
           if (e.dead) continue;
           if (Math.hypot(e.x - p.x, e.y - p.y) < fx.r + e.r) {
-            hurtEnemy(e, p.dmg * p.dmgMul * 1.15 * p.ultDmgMul * 0.5, { noThunder: true });
+            hurtEnemy(e, p.dmg * p.dmgMul * 1.15 * p.ultDmgMul * 0.75, { noThunder: true });
             glyphFX(e.x, e.y - 10, '镇', '#f0d28a', 22);
           }
         }
@@ -1689,14 +1689,14 @@ function updateUlt(dt) {
       fx.tick -= dt;
       if (fx.tick <= 0 && fx.detT < 1.8) {
         fx.tick = 0.15;
-        G.projs.push({ x: p.x + rand(-330, 330), y: p.y - 460, vx: 0, vy: 300, r: 8, type: 'seal', dmg: p.dmg * p.dmgMul * 0.4 * p.ultDmgMul * 0.5, life: 3, hit: [], dead: false, seed: Math.random() * 10 });
+        G.projs.push({ x: p.x + rand(-330, 330), y: p.y - 460, vx: 0, vy: 300, r: 8, type: 'seal', dmg: p.dmg * p.dmgMul * 0.4 * p.ultDmgMul * 0.75, life: 3, hit: [], dead: false, seed: Math.random() * 10 });
       }
     }
   }
   if (fx.t >= fx.dur && !fx.done) {
     fx.done = true;
     const col = p.cls === 'sword' ? '#bfe9f2' : p.cls === 'mage' ? '#ff9a5c' : '#f0d28a';
-    explodeAoE(p.x, p.y, p.cls === 'talisman' ? 380 : 300, p.dmg * p.dmgMul * 1.2 * p.ultDmgMul * 0.5, col);
+    explodeAoE(p.x, p.y, p.cls === 'talisman' ? 380 : 300, p.dmg * p.dmgMul * 1.2 * p.ultDmgMul * 0.75, col);
     ringFX(p.x, p.y, col, 20, p.cls === 'talisman' ? 420 : 340);
     glyphFX(p.x, p.y - 40, p.cls === 'sword' ? '万剑归一' : p.cls === 'mage' ? '焚天' : '镇', col, 52);
     flashScreen(col, 0.22, 0.3);
