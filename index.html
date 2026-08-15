@@ -305,6 +305,25 @@ body.touch-hud #ultBtn{transform:scale(.68);transform-origin:bottom right}
 .stat-cell span{display:block;margin-top:4px;font-size:11px;letter-spacing:.28em;color:var(--paper-dim)}
 .over-menu{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:3.2vh}
 
+/* ---------- 飞升通关 ---------- */
+.ascend-stage{position:relative;text-align:center;padding:30px;overflow:hidden}
+.ascend-rays{
+  position:absolute;left:50%;top:42%;width:560px;height:560px;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg, rgba(242,214,141,.12) 0deg 14deg, rgba(242,214,141,0) 14deg 28deg);
+  border-radius:50%;animation:raysSpin 14s linear infinite;
+}
+@keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ascend-glyph{
+  position:relative;font-family:var(--font-disp);font-size:110px;color:var(--gold-2);
+  text-shadow:0 0 40px rgba(242,214,141,.9),0 0 90px rgba(242,214,141,.5);
+  animation:ascendFloat 2.2s ease-in-out infinite;
+}
+@keyframes ascendFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.ascend-title{position:relative;font-family:var(--font-disp);font-weight:400;font-size:clamp(34px,6vmin,52px);letter-spacing:.4em;text-indent:.4em;color:var(--gold-2);margin-top:6px;text-shadow:0 0 24px rgba(242,214,141,.5);animation:rise .8s ease both}
+.ascend-sub{position:relative;margin-top:10px;font-size:14px;letter-spacing:.5em;color:var(--paper-dim)}
+.ascend-stats{position:relative;margin:14px 0 22px;font-size:13px;letter-spacing:.15em;color:var(--paper)}
+#scr-victory{background:radial-gradient(90% 80% at 50% 40%, rgba(20,28,38,.55), rgba(4,7,11,.9))}
+
 /* ---------- 触屏摇杆 ---------- */
 .joy-part{position:fixed;border-radius:50%;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
 #joyBase{width:116px;height:116px;border:1.5px solid rgba(211,174,99,.4);background:rgba(10,15,22,.3);backdrop-filter:blur(2px)}
@@ -583,6 +602,18 @@ body.touch-hud #ultBtn{transform:scale(.68);transform-origin:bottom right}
     <button class="btn" id="btnAgain" type="button" data-autofocus>再入轮回</button>
     <button class="btn small" id="btnOverClass" type="button">另择道途</button>
     <button class="btn small back" id="btnOverTitle" type="button">归道宫</button>
+  </div>
+</section>
+
+<!-- 飞升通关 -->
+<section class="screen hidden" id="scr-victory">
+  <div class="ascend-stage">
+    <div class="ascend-rays"></div>
+    <div class="ascend-glyph">仙</div>
+    <h2 class="ascend-title">飞升成仙</h2>
+    <p class="ascend-sub">万法归一 · 道途圆满</p>
+    <p class="ascend-stats" id="victoryText"></p>
+    <button class="btn" id="btnVictoryRestart" type="button" data-autofocus>入轮回 · 返回主界面</button>
   </div>
 </section>
 
@@ -1001,7 +1032,9 @@ const BOSSES = [
   { kind: 'jiuying', name: '妖王·九婴', color: '#7e2f4f', r: 46, hp: 780,  spd: 62, dmg: 22, epithet: '九首蛇身 · 毒息' },
   { kind: 'qiongqi', name: '妖王·穷奇', color: '#6b4a2f', r: 50, hp: 1050, spd: 80, dmg: 24, epithet: '虎身双翼 · 风刃' },
   { kind: 'zhulong', name: '妖王·烛龙', color: '#8a3b24', r: 54, hp: 1380, spd: 58, dmg: 26, epithet: '衔烛盘踞 · 焚焰' },
-  { kind: 'hanba',   name: '妖王·旱魃', color: '#5a4a5e', r: 48, hp: 1720, spd: 68, dmg: 28, epithet: '尸行千里 · 咒厄' }
+  { kind: 'hanba',   name: '妖王·旱魃', color: '#5a4a5e', r: 48, hp: 1720, spd: 68, dmg: 28, epithet: '尸行千里 · 咒厄' },
+  { kind: 'xingtian', name: '妖王·刑天', color: '#5a3a2a', r: 52, hp: 2100, spd: 74, dmg: 30, epithet: '无首执斧 · 断首' },
+  { kind: 'baigu',   name: '妖王·白骨夫人', color: '#8f9aa3', r: 50, hp: 2450, spd: 70, dmg: 32, epithet: '白骨夺魂 · 摄魂' }
 ];
 const REALMS = [{ at: 1, name: '炼气' }, { at: 5, name: '筑基' }, { at: 10, name: '金丹' }, { at: 15, name: '元婴' }, { at: 20, name: '化神' }, { at: 25, name: '渡劫' }];
 const CN = ['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
@@ -1017,7 +1050,7 @@ const G = {
   runTime: 0, ambient: 0, lastSec: -1, hitstop: 0,
   cam: { x: 0, y: 0 }, shakeT: 0, shakeMag: 0,
   player: null, enemies: [], projs: [], ebuls: [], orbs: [], parts: [], novas: [], bolts: [],
-  boss: null, bossKills: 0, bossPingT: 0,
+  boss: null, bossKills: 0, bossPingT: 0, finalTriggered: false, finalBossKilled: false,
   ult: { charge: 0, max: 100, ready: false, castT: 0 }, ultFx: null, soldiers: [], hazards: [],
   shadows: [], tornados: [], vortices: [], pulses: [], vines: [],
   flash: null, trail: [], novaInterval: 4, errCount: 0, load: 16, partCap: 420, zoom: 1, hudIdleT: 0,
@@ -1143,7 +1176,7 @@ addEventListener('keydown', e => {
     else if (e.code === 'Escape') {
       if (top === 'scr-pause') { e.preventDefault(); resumeGame(); }
       else if (top === 'scr-choose') { e.preventDefault(); showTitle(); }
-      else if (top === 'scr-over') { e.preventDefault(); goTitleFromAnywhere(); }
+      else if (top === 'scr-over' || top === 'scr-victory') { e.preventDefault(); goTitleFromAnywhere(); }
     } else if (top === 'scr-levelup' && /^Digit[123]$/.test(e.code)) {
       const fs = focusables('scr-levelup');
       const idx = parseInt(e.code.slice(5), 10) - 1;
@@ -1254,7 +1287,7 @@ function startRun(cls) {
   p.counts[CLASSES[cls].sig.id] = 1;
   CLASSES[cls].sig.apply(p);
   G.player = p; G.enemies = []; G.projs = []; G.ebuls = []; G.orbs = []; G.parts = []; G.novas = []; G.bolts = [];
-  G.boss = null; G.bossKills = 0; G.bossPingT = 0; G.kills = 0; G.runTime = 0; G.wave = 0; G.spawnT = 1.0;
+  G.boss = null; G.bossKills = 0; G.bossPingT = 0; G.finalTriggered = false; G.finalBossKilled = false; G.kills = 0; G.runTime = 0; G.wave = 0; G.spawnT = 1.0;
   G.ult = { charge: 0, max: 100, ready: false, castT: 0 }; G.ultFx = null; G.soldiers = []; G.hazards = []; G.pulses = []; G.vines = [];
   G.novaT = 3; G.shieldT = 8; G.lotusTick = 0; G.lastSec = -1; G.pending = 0; G.rerollUsed = false;
   G.cam.x = p.x; G.cam.y = p.y; G.hitstop = 0; G.shakeT = 0; G.flash = null; G.trail = []; G.novaInterval = 4;
@@ -1329,6 +1362,35 @@ function pickUpgrade(id) {
   emitStats(); bus.emit('shield', { shield: G.player.shield, shieldMax: G.player.shieldMax });
   if (G.pending > 0) { G.rerollUsed = false; buildChoices(); }
   else { popScreen(); G.mode = 'playing'; }
+  checkFinalAscension();
+}
+/* 万法归一：当前流派全部功法修满 → 心魔降世（血量×3），击杀即通关飞升 */
+function checkFinalAscension() {
+  const p = G.player;
+  if (G.finalTriggered || !p || G.mode === 'over') return;
+  const all = G.pool.every(u => (p.counts[u.id] || 0) >= u.max);
+  if (!all) return;
+  G.finalTriggered = true;
+  toast('万法皆通 · 心魔降世！', 'cinnabar');
+  spawnBoss();
+  if (G.boss) {
+    G.boss.hp *= 3; G.boss.maxHp *= 3;
+    G.boss.final = true;
+    bus.emit('boss', { show: true, name: G.boss.name, stage: '心魔 · 万法归一', hp: G.boss.hp, maxHp: G.boss.maxHp });
+  }
+  flashScreen('#c9a06a', 0.2, 0.35);
+  G.shakeT = 0.5; G.shakeMag = 9;
+}
+function startVictory() {
+  if (G.mode === 'victory') return;
+  G.mode = 'victory';
+  G.finalBossKilled = true;
+  const p = G.player;
+  $('#victoryText').textContent = '历时 ' + fmtTime(G.runTime) + ' · 斩妖 ' + G.kills + ' · ' + realmOf(p.level).name + cnNum(p.level) + '层 · 万法归一';
+  pushScreen('scr-victory');
+  SFX.bossDown();
+  flashScreen('#f0d28a', 0.3, 0.5);
+  G.shakeT = 0.6; G.shakeMag = 8;
 }
 function openLevelUp() {
   G.mode = 'levelup';
@@ -1386,7 +1448,7 @@ function spawnBoss() {
   /* 妖王总血量 ×1.5 */
   const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 1.5;
   const dmgMul = 1 + (G.wave - 1) * 0.04;
-  const idx = Math.max(0, Math.floor(G.wave / 4) - 1) % BOSSES.length;
+  const idx = Math.floor(Math.random() * BOSSES.length); /* 随机抽取妖王 */
   const B = BOSSES[idx];
   G.boss = {
     type: 'boss', kind: B.kind, name: B.name, epithet: B.epithet,
@@ -1407,7 +1469,7 @@ function spawnBoss() {
   G.hitstop = 0.22;
   flashScreen(B.color, 0.28, 0.4);
   ringFX(G.boss.x, G.boss.y, B.color, 10, 260);
-  glyphFX(G.boss.x, G.boss.y - 60, B.kind === 'jiuying' ? '九婴' : B.kind === 'qiongqi' ? '穷奇' : B.kind === 'zhulong' ? '烛龙' : '旱魃', B.color, 56);
+  glyphFX(G.boss.x, G.boss.y - 60, B.kind === 'jiuying' ? '九婴' : B.kind === 'qiongqi' ? '穷奇' : B.kind === 'zhulong' ? '烛龙' : B.kind === 'hanba' ? '旱魃' : B.kind === 'xingtian' ? '刑天' : '白骨', B.color, 56);
 }
 function bossEnrage(b) {
   b.enrage++;
@@ -1426,7 +1488,7 @@ function bossEnrage(b) {
 }
 function onWaveStart(w) {
   if (w % 4 === 0) {
-    if (!G.boss) spawnBoss();
+    if (!G.boss && !G.finalTriggered) spawnBoss();
     bus.emit('wave', w);
     return;
   }
@@ -1865,6 +1927,8 @@ function killEnemy(e) {
     glyphFX(e.x, e.y - 30, '伏', '#f2d68d', 52);
     shardBurst(e.x, e.y, 18, '#e8a33d');
     for (let i = 0; i < 16; i++) G.orbs.push({ x: e.x + rand(-40, 40), y: e.y + rand(-40, 40), v: 24 + i * 2, type: 'xp', dead: false });
+    /* 心魔陨落 → 飞升通关 */
+    if (e.final) { G.finalBossKilled = true; setTimeout(() => startVictory(), 900); }
   } else {
     G.kills++;
     burst(e.x, e.y, e.elite ? 18 : 10, e.color, 170, 0.65, 3.8, 'ink');
@@ -3133,6 +3197,30 @@ function updateBoss(b, dt) {
   const cd = p.r + b.r - 2;
   if (d < cd) hurtPlayer(b.dmg, b.x, b.y, true);
 }
+/* 妖王斩杀技：命中扣除当前气血 70%（无视护盾与无敌帧，最低留 1 点） */
+function bossExecuteStrike(b, glyph) {
+  const p = G.player;
+  const rng = b.r + 130;
+  const hit = Math.hypot(p.x - b.x, p.y - b.y) < rng + p.r;
+  ringFX(b.x, b.y, '#ff4d5e', b.r, b.r + 160);
+  G.shakeT = Math.max(G.shakeT, 0.5); G.shakeMag = 13;
+  flashScreen('#b43b2f', 0.25, 0.3);
+  glyphFX(b.x, b.y - 80, glyph, '#ff4d5e', 64);
+  if (hit) {
+    const lost = p.hp * 0.7;
+    p.hp = Math.max(1, p.hp - lost);
+    addText(p.x, p.y - 30, '-' + Math.round(lost), 'cinnabar');
+    glyphFX(p.x, p.y - 60, '斩', '#ff4d5e', 44);
+    toast(b.name + ' 斩杀命中 · 气血大损！', 'cinnabar');
+    SFX.death();
+    haptic([100, 60, 200]);
+    p.invuln = Math.max(p.invuln, 1.0);
+    emitStats();
+  } else {
+    toast('躲过斩杀 · 好险', 'jade');
+    SFX.whoosh(300, 1800, 0.4, 0.06);
+  }
+}
 function bossChoose(b, dx, dy, d) {
   b.phase++;
   const m = b.phase % (b.kind === 'hanba' ? 5 : 4);
@@ -3151,6 +3239,16 @@ function bossChoose(b, dx, dy, d) {
     else if (m === 1) { b.pending = 'pools'; b.chargeT = 0.5; b.tele = [0, 1, 2, 3].map(i => ({ x: G.player.x + Math.cos(i * 1.7 + b.seed) * 190, y: G.player.y + Math.sin(i * 1.7 + b.seed) * 190 })); }
     else if (m === 2) { b.pending = 'beam'; b.chargeT = 0.6; }
     else { b.pending = 'firerain'; b.chargeT = 0.55; }
+  } else if (b.kind === 'xingtian') {
+    if (m === 0) { b.pending = 'axes'; b.chargeT = 0.55; }
+    else if (m === 1) { b.pending = 'whirl'; b.chargeT = 0.6; }
+    else if (m === 2) { b.aiT = 3.6; for (let i = 0; i < 2 + b.enrage; i++) spawnEnemy(Math.random() < 0.5 ? 'imp' : 'golem', b.x + rand(-60, 60), b.y + rand(-60, 60), true); }
+    else { b.pending = 'execute'; b.chargeT = 1.4; toast(b.name + ' 蓄力斩杀 · 速避！', 'cinnabar'); SFX.boss(); }
+  } else if (b.kind === 'baigu') {
+    if (m === 0) { b.pending = 'bonerain'; b.chargeT = 0.55; }
+    else if (m === 1) { b.pending = 'soulburst'; b.chargeT = 0.5; }
+    else if (m === 2) { b.aiT = 3.6; for (let i = 0; i < 2 + b.enrage; i++) spawnEnemy('zombie', b.x + rand(-70, 70), b.y + rand(-70, 70), true); }
+    else { b.pending = 'execute'; b.chargeT = 1.4; toast(b.name + ' 摄魂夺魄 · 速避！', 'cinnabar'); SFX.boss(); }
   } else {
     if (m === 0) { b.pending = 'curse'; b.chargeT = 0.6; }
     else if (m === 1) { b.pending = 'corpse'; b.chargeT = 0.5; }
@@ -3251,6 +3349,50 @@ function bossExecute(b, dx, dy, d) {
       b.beam = { a: Math.atan2(dy, dx), t: 0, tick: 0 };
       SFX.boss();
       G.shakeT = Math.max(G.shakeT, 0.2); G.shakeMag = 5;
+    }
+  } else if (b.kind === 'xingtian') {
+    if (b.pending === 'axes') {
+      const base = Math.atan2(dy, dx);
+      for (let i = -1; i <= 1; i++) {
+        const a = base + i * 0.3;
+        G.ebuls.push({ x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, r: 14, kind: 'blade', dmg: b.dmg * 0.9, life: 3.2, dead: false, fromBoss: true });
+      }
+      glyphFX(b.x, b.y - 60, '斧', '#d8a05a', 34);
+      SFX.whoosh(500, 3200, 0.25, 0.07);
+      b.aiT = 2.6;
+    } else if (b.pending === 'whirl') {
+      const n = 12 + b.enrage * 4;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + b.seed;
+        G.ebuls.push({ x: b.x, y: b.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, r: 12, kind: 'blade', dmg: b.dmg * 0.55, life: 3.6, dead: false, fromBoss: true });
+      }
+      ringFX(b.x, b.y, '#d8a05a', b.r, b.r + 70);
+      SFX.wave();
+      b.aiT = 3.0;
+    } else {
+      bossExecuteStrike(b, '斩');
+      b.aiT = 4.0;
+    }
+  } else if (b.kind === 'baigu') {
+    if (b.pending === 'bonerain') {
+      for (let i = 0; i < 7 + b.enrage * 2; i++) {
+        G.ebuls.push({ x: p.x + rand(-170, 170), y: p.y - 430, vx: 0, vy: 420, r: 8, kind: 'rock', dmg: b.dmg * 0.7, life: 3, dead: false, fromBoss: true });
+      }
+      glyphFX(b.x, b.y - 60, '骨', '#d8d3c8', 34);
+      SFX.wave();
+      b.aiT = 2.8;
+    } else if (b.pending === 'soulburst') {
+      const base = Math.atan2(dy, dx);
+      for (let i = 0; i < 7 + b.enrage * 3; i++) {
+        const a = base + (i - 3 - b.enrage) * 0.2;
+        G.ebuls.push({ x: b.x, y: b.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, r: 7, kind: 'orb', dmg: b.dmg * 0.6, life: 4, dead: false, fromBoss: true });
+      }
+      glyphFX(b.x, b.y - 60, '魂', '#a8c8e0', 34);
+      SFX.wave();
+      b.aiT = 2.6;
+    } else {
+      bossExecuteStrike(b, '夺');
+      b.aiT = 4.2;
     }
   } else {
     if (b.pending === 'curse') {
@@ -3914,6 +4056,31 @@ function drawBossBody(b, t) {
     ctx.beginPath(); ctx.arc(p.x - b.x, p.y - b.y, 54, t * 2, t * 2 + TAU); ctx.stroke();
     ctx.setLineDash([]);
   }
+  /* 斩杀预警：红圈锁敌 + 巨字 */
+  if (b.pending === 'execute' && p) {
+    const pulse = 0.5 + 0.4 * Math.sin(t * 16);
+    const glyph = b.kind === 'baigu' ? '夺' : '斩';
+    ctx.fillStyle = hexA('#ff4d5e', pulse);
+    ctx.font = '44px "Ma Shan Zheng","KaiTi",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#ff4d5e'; ctx.shadowBlur = 22;
+    ctx.fillText(glyph, 0, -b.r - 56);
+    ctx.shadowBlur = 0;
+    const pr = 120;
+    ctx.strokeStyle = hexA('#ff4d5e', pulse);
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(p.x - b.x, p.y - b.y, pr, t * 4, t * 4 + TAU); ctx.stroke();
+    ctx.fillStyle = hexA('#ff4d5e', pulse * 0.7);
+    for (let i = 0; i < 6; i++) {
+      const a = -t * 3 + i * TAU / 6;
+      const px2 = p.x - b.x + Math.cos(a) * pr, py2 = p.y - b.y + Math.sin(a) * pr;
+      ctx.beginPath();
+      ctx.moveTo(px2 + Math.cos(a) * 12, py2 + Math.sin(a) * 12);
+      ctx.lineTo(px2 - Math.sin(a) * 8, py2 + Math.cos(a) * 8);
+      ctx.lineTo(px2 + Math.sin(a) * 8, py2 - Math.cos(a) * 8);
+      ctx.closePath(); ctx.fill();
+    }
+  }
   if ((b.pending === 'poison' || b.pending === 'firerain') && p) {
     const col = b.pending === 'poison' ? '#8fca5a' : '#ff9a5c';
     ctx.strokeStyle = hexA(col, 0.4 + 0.3 * Math.sin(t * 12));
@@ -3928,7 +4095,64 @@ function drawBossBody(b, t) {
     ctx.setLineDash([]);
   }
   /* 模型 */
-  if (b.kind === 'qiongqi') {
+  if (b.kind === 'xingtian') {
+    /* 刑天：无首巨人，执巨斧 */
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.moveTo(-b.r * 0.6, b.r * 0.8);
+    ctx.lineTo(-b.r * 0.9, -b.r * 0.2);
+    ctx.lineTo(-b.r * 0.35, -b.r * 0.7);
+    ctx.lineTo(b.r * 0.35, -b.r * 0.7);
+    ctx.lineTo(b.r * 0.9, -b.r * 0.2);
+    ctx.lineTo(b.r * 0.6, b.r * 0.8);
+    ctx.closePath(); ctx.fill();
+    /* 胸目 */
+    ctx.fillStyle = '#ff6b5e';
+    ctx.beginPath(); ctx.arc(0, -b.r * 0.2, 4, 0, TAU); ctx.fill();
+    /* 巨斧 */
+    ctx.save();
+    ctx.translate(b.r * 0.6, b.r * 0.1);
+    ctx.rotate(Math.sin(t * 4) * 0.2 - 0.5);
+    ctx.strokeStyle = '#6d4a2f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(b.r * 0.7, -b.r * 0.9); ctx.stroke();
+    ctx.fillStyle = '#c8ccd0';
+    ctx.beginPath();
+    ctx.moveTo(b.r * 0.9, -b.r * 0.75);
+    ctx.lineTo(b.r * 0.5, -b.r * 0.85);
+    ctx.lineTo(b.r * 0.55, -b.r * 1.15);
+    ctx.lineTo(b.r * 0.95, -b.r * 1.0);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else if (b.kind === 'baigu') {
+    /* 白骨夫人：骷髅美人 */
+    ctx.fillStyle = '#d8d3c8';
+    ctx.beginPath(); ctx.arc(0, -b.r * 0.8, b.r * 0.32, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#241c2a';
+    ctx.fillRect(-b.r * 0.12, -b.r * 0.9, b.r * 0.24, b.r * 0.1);
+    ctx.fillStyle = '#7fe07f';
+    ctx.beginPath(); ctx.arc(-b.r * 0.1, -b.r * 0.76, 3, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.r * 0.1, -b.r * 0.76, 3, 0, TAU); ctx.fill();
+    /* 骨身 */
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.moveTo(-b.r * 0.55, b.r * 0.8);
+    ctx.quadraticCurveTo(-b.r * 0.8, -b.r * 0.3, -b.r * 0.2, -b.r * 0.6);
+    ctx.lineTo(b.r * 0.2, -b.r * 0.6);
+    ctx.quadraticCurveTo(b.r * 0.8, -b.r * 0.3, b.r * 0.55, b.r * 0.8);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#d8d3c8';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-b.r * 0.4 + i * b.r * 0.24, -b.r * 0.45);
+      ctx.lineTo(-b.r * 0.4 + i * b.r * 0.24, b.r * 0.3);
+      ctx.stroke();
+    }
+    /* 鬼爪 */
+    ctx.strokeStyle = '#d8d3c8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-b.r * 0.5, -b.r * 0.1); ctx.lineTo(-b.r * 1.0, b.r * 0.35); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.r * 0.5, -b.r * 0.1); ctx.lineTo(b.r * 1.0, b.r * 0.35); ctx.stroke();
+  } else if (b.kind === 'qiongqi') {
     const flap = Math.sin(t * 7) * 0.5;
     ctx.fillStyle = b.color;
     ctx.beginPath(); ctx.ellipse(0, 4, b.r, b.r * 0.72, 0, 0, TAU); ctx.fill();
@@ -4854,6 +5078,7 @@ $('#btnHapticPause').addEventListener('click', toggleHaptic);
 $('#btnAgain').addEventListener('click', restartSame);
 $('#btnOverClass').addEventListener('click', showChoose);
 $('#btnOverTitle').addEventListener('click', () => { SFX.pickup(); goTitleFromAnywhere(); });
+$('#btnVictoryRestart').addEventListener('click', () => { SFX.pickup(); goTitleFromAnywhere(); });
 $('#pauseBtn').addEventListener('click', pauseGame);
 $('#ultBtn').addEventListener('pointerdown', e => {
   e.preventDefault();
