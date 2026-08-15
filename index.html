@@ -1240,7 +1240,7 @@ function makePlayer(cls) {
     frostNovaLv: 0, tornadoLv: 0, tornadoT: 6, spreadBurn: 0, phoenixLv: 0, phoenixT: 7, frostVuln: 0,
     vortexLv: 0, vortexT: 7, lifeOnKill: 0, counterLv: 0, rainLv: 0, rainT: 9,
     mEle: 0, prevEle: 0, pulseMul: 1, doubleElem: 0, woodHeal: 0, defMul: 1, whiskAngle: 0, windLv: 0,
-    lifesteal: cls === 'mage' ? 0.02 : 0,
+    lifesteal: cls === 'mage' ? 0.03 : 0,
     goldRainLv: 0, goldRainT: 6, woodArrowLv: 0, woodArrowT: 5, icicleLv: 0, icicleT: 6,
     fireTornLv: 0, fireTornT: 6, boulderLv: 0, boulderT: 6, windbladeLv: 0, windbladeT: 5, iceNovaLv: 0, iceNovaT: 6,
     goldWheelLv: 0, goldWheelT: 5, vineLv: 0, vineT: 6, tideLv: 0, tideT: 7, quakeLv: 0, quakeT: 6,
@@ -1896,8 +1896,8 @@ function killEnemy(e) {
 function hurtPlayer(dmg, srcx, srcy, fromBoss) {
   const p = G.player;
   if (p.invuln > 0 || p.dead || G.mode !== 'playing') return;
-  /* 法修：免疫妖王 15% 伤害；受小怪伤害 +10% */
-  if (p.cls === 'mage') dmg *= fromBoss ? 0.85 : 1.10;
+  /* 法修：免疫妖王 20% 伤害；受小怪伤害 +5% */
+  if (p.cls === 'mage') dmg *= fromBoss ? 0.80 : 1.05;
   let rem = dmg * (p.defMul || 1);
   const hadShield = p.shield > 0;
   if (p.shield > 0) {
