@@ -65,10 +65,10 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 .hud-cluster,#pauseBtn,#ultBtn{transition:opacity .3s ease}
-/* HUD 智能淡出：移动时透明 60%（可见 40%） */
-#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.4}
+/* HUD 智能淡出：移动时透明 75%（可见 25%） */
+#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.25}
 /* 触屏模式：HUD 与地图缩放倍率一致（0.68） */
-body.touch-hud .hud-cluster.left{transform:scale(.68);transform-origin:top left}
+body.touch-hud .hud-cluster.left{width:min(198px,26.4vw);transform:scale(.68);transform-origin:top left}
 body.touch-hud .hud-cluster.right{transform:scale(.68);transform-origin:top right}
 body.touch-hud #pauseBtn{transform:scale(.68);transform-origin:bottom right}
 body.touch-hud #ultBtn{transform:scale(.68);transform-origin:bottom right}
