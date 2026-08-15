@@ -64,7 +64,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5;transition:opacity .35s ease}
-#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.18}
+.hud-cluster,#pauseBtn,#ultBtn{transition:opacity .3s ease}
+#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.08}
 /* 触屏紧凑 HUD */
 body.touch-hud .hud-cluster.left{width:min(210px,36vh)}
 body.touch-hud .hud-cluster.right{width:min(150px,26vh)}
@@ -4272,7 +4273,7 @@ $('#ultBtn').addEventListener('pointerdown', e => {
 });
 
 /* ---------------- 移动端横屏引导 ---------------- */
-const COARSE_POINTER = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const COARSE_POINTER = matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
 document.body.classList.toggle('touch-hud', COARSE_POINTER);
 G.zoom = COARSE_POINTER ? 0.68 : 1;
 resize();
