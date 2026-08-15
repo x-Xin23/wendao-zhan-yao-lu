@@ -67,14 +67,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .hud-cluster,#pauseBtn,#ultBtn{transition:opacity .3s ease}
 /* HUD 智能淡出：移动时透明 85%（可见 15%） */
 #hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.15}
-/* 触屏模式：HUD 与地图缩放倍率一致（0.68），左上角框宽度缩至原来50% */
+/* 触屏模式：HUD 与地图缩放倍率一致（0.68），左上角框宽度缩至原来50%（仅手机端） */
 body.touch-hud .hud-cluster.left{width:min(124px,29vw);transform:scale(.68);transform-origin:top left}
-body.touch-hud #statPanel{padding:5px 8px}
-body.touch-hud .hp-line{margin-bottom:2px}
-body.touch-hud .bar{height:7px}
-body.touch-hud .xp-bar,body.touch-hud .shield-bar,body.touch-hud .ult-bar{height:3.5px}
-body.touch-hud .hud-nums{font-size:9px}
-body.touch-hud .hud-nums b{font-size:10px}
 body.touch-hud .hud-cluster.right{transform:scale(.68);transform-origin:top right}
 body.touch-hud #pauseBtn{transform:scale(.68);transform-origin:bottom right}
 body.touch-hud #ultBtn{transform:scale(.68);transform-origin:bottom right}
@@ -667,7 +661,7 @@ const SFX = {
   },
   setMuted(m) {
     this.muted = m;
-    if (this.ctx && this.bgm.gain) this.bgm.gain.gain.setTargetAtTime(m ? 0 : 0.13, this.ctx.currentTime, 0.35);
+    if (this.ctx && this.bgm.gain) this.bgm.gain.gain.setTargetAtTime(m ? 0 : 0.39, this.ctx.currentTime, 0.35);
   },
   /* ---------- 背景音乐：古琴散音 + 回声 + 低音长吟 + 风 -------- */
   startBgm() {
@@ -675,7 +669,7 @@ const SFX = {
     this.bgm.started = true;
     const c = this.ctx, bg = this.bgm;
     bg.gain = c.createGain();
-    bg.gain.gain.value = this.muted ? 0 : 0.13;
+    bg.gain.gain.value = this.muted ? 0 : 0.39;
     bg.gain.connect(this.out);
     /* 回声链 */
     bg.delay = c.createDelay(1.5);
