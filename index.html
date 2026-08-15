@@ -879,7 +879,7 @@ const CLASSES = {
     name: '法修', glyph: '焰', tagline: '五行听我号令', color: '#ff9a5c',
     desc: '离火焚天，术法浩瀚。火法落处爆裂灼烧，焚尽八荒，范围广大。',
     traits: '威力大 · 范围广 · 灼烧 · 大招焚天',
-    base: { hp: 85, dmg: 17, cd: 1.02, proj: 1, speed: 242, crit: 0.05, projSpeed: 490, area: 1.3, pickup: 110, xpMul: 1 },
+    base: { hp: 85, dmg: 19, cd: 1.02, proj: 1, speed: 242, crit: 0.05, projSpeed: 490, area: 1.3, pickup: 110, xpMul: 1 },
     sig: { id: 'sig_mage', name: '离火·焚天咒', icon: '火', rarity: 3, max: 1, desc: '火法爆裂灼烧，术法范围 +40%。', apply(p) { p.splash = 1; p.burn = 1; p.areaMul += 0.4; } }
   },
   talisman: {
@@ -920,7 +920,7 @@ const SWORD_UPGRADES = [
 ];
 /* 法修 · 五行一脉 */
 const MAGE_UPGRADES = [
-  { id: 'fire',       name: '三昧真火',   icon: '火', rarity: 1, max: 4, desc: '伤害 +25%，灼烧伤害 +35%。', apply(p) { p.dmgMul += 0.25; p.burnMul += 0.35; } },
+  { id: 'fire',       name: '三昧真火',   icon: '火', rarity: 1, max: 4, desc: '伤害 +28%，灼烧伤害 +35%。', apply(p) { p.dmgMul += 0.28; p.burnMul += 0.35; } },
   { id: 'fireRain',   name: '焚天火雨',   icon: '雨', rarity: 2, max: 3, desc: '每 4 息陨落一枚流星，轰击妖群。', apply(p) { p.meteorLv += 1; p.meteorT = Math.min(p.meteorT, 1); } },
   { id: 'nova',       name: '离火诀',     icon: '焰', rarity: 2, max: 3, desc: '每隔数息，焚天火环自体内荡开。', apply(p) { p.novaLv += 1; } },
   { id: 'ice',        name: '玄冰领域',   icon: '冰', rarity: 1, max: 3, desc: '近身妖物被寒冰迟滞，行动迟缓。', apply(p) { p.iceLv += 1; } },
@@ -1347,8 +1347,8 @@ function spawnAtEdge(type) {
 function spawnBoss() {
   const p = G.player;
   const a = rand(0, TAU), d = Math.hypot(W, H) / (G.zoom || 1) * 0.5 + 70;
-  /* 妖王总血量 ×1.6 */
-  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 1.6;
+  /* 妖王总血量 ×1.5 */
+  const hpMul = (1 + Math.min((G.wave - 1) * 0.23, 5.0)) * 1.5;
   const dmgMul = 1 + (G.wave - 1) * 0.04;
   const idx = Math.max(0, Math.floor(G.wave / 4) - 1) % BOSSES.length;
   const B = BOSSES[idx];
