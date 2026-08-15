@@ -64,6 +64,14 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.hud-cluster,#pauseBtn,#ultBtn{transition:opacity .3s ease}
+/* HUD 智能淡出：移动时透明 60%（可见 40%） */
+#hud.hud-dim .hud-cluster,#hud.hud-dim #pauseBtn,#hud.hud-dim #ultBtn{opacity:.4}
+/* 触屏模式：HUD 与地图缩放倍率一致（0.68） */
+body.touch-hud .hud-cluster.left{transform:scale(.68);transform-origin:top left}
+body.touch-hud .hud-cluster.right{transform:scale(.68);transform-origin:top right}
+body.touch-hud #pauseBtn{transform:scale(.68);transform-origin:bottom right}
+body.touch-hud #ultBtn{transform:scale(.68);transform-origin:bottom right}
 .hud-panel{
   position:relative;
   background:linear-gradient(165deg, rgba(17,27,38,.86), rgba(8,13,20,.78));
@@ -989,7 +997,7 @@ const G = {
   boss: null, bossKills: 0, bossPingT: 0,
   ult: { charge: 0, max: 100, ready: false, castT: 0 }, ultFx: null, soldiers: [], hazards: [],
   shadows: [], tornados: [], vortices: [],
-  flash: null, trail: [], novaInterval: 4, errCount: 0, load: 16, partCap: 420, zoom: 1,
+  flash: null, trail: [], novaInterval: 4, errCount: 0, load: 16, partCap: 420, zoom: 1, hudIdleT: 0,
   wave: 0, spawnT: 1.2, novaT: 0, shieldT: 0, lotusTick: 0, petalT: 0,
   kills: 0, lastAim: -Math.PI / 2
 };
@@ -1775,6 +1783,8 @@ function hurtPlayer(dmg, srcx, srcy) {
     G.shakeT = 0.35; G.shakeMag = REDUCED ? 3 : 8;
     G.hitstop = Math.max(G.hitstop, 0.05);
     flashScreen('#b43b2f', 0.2, 0.2);
+    $('#hud').classList.remove('hud-dim');
+    G.hudIdleT = -2;
     const a = Math.atan2(p.y - srcy, p.x - srcx);
     p.x += Math.cos(a) * 14; p.y += Math.sin(a) * 14;
     SFX.hurt();
@@ -2115,6 +2125,16 @@ function update(dtRaw) {
   if (mx !== 0 || my !== 0) {
     G.trail.push({ x: p.x, y: p.y, life: 0.28, maxLife: 0.28 });
     if (G.trail.length > 14) G.trail.shift();
+  }
+  /* HUD 智能淡出（触屏）：移动时淡化，停手 1.4s 恢复 */
+  if (TOUCH_MODE) {
+    if (mx !== 0 || my !== 0) {
+      G.hudIdleT = 0;
+      $('#hud').classList.add('hud-dim');
+    } else {
+      G.hudIdleT += dt;
+      if (G.hudIdleT > 1.4) $('#hud').classList.remove('hud-dim');
+    }
   }
 
   /* 自动施展仙法 */
@@ -4244,9 +4264,19 @@ $('#ultBtn').addEventListener('pointerdown', e => {
 });
 
 /* ---------------- 移动端横屏引导 ---------------- */
-const COARSE_POINTER = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-G.zoom = COARSE_POINTER ? 0.68 : 1;
-resize();
+/* 触屏模式：按实际输入设备动态判断 */
+let TOUCH_MODE = matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches;
+function applyTouchMode(on) {
+  TOUCH_MODE = on;
+  document.body.classList.toggle('touch-hud', TOUCH_MODE);
+  G.zoom = TOUCH_MODE ? 0.68 : 1;
+  resize();
+}
+applyTouchMode(TOUCH_MODE);
+addEventListener('pointerdown', e => {
+  const t = e.pointerType === 'touch';
+  if (t !== TOUCH_MODE) applyTouchMode(t);
+}, true);
 function enableForceLandscape() {
   sessionStorage.setItem('wd_force_landscape', '1');
   document.body.classList.add('force-landscape');
@@ -4259,7 +4289,7 @@ function disableForceLandscape() {
 }
 function syncRotateTip() {
   const keep = sessionStorage.getItem('wd_keep_portrait') === '1';
-  if (COARSE_POINTER && isPortrait() && !isForceLandscape() && !keep) $('#rotateTip').classList.remove('hidden');
+  if (TOUCH_MODE && isPortrait() && !isForceLandscape() && !keep) $('#rotateTip').classList.remove('hidden');
   else $('#rotateTip').classList.add('hidden');
 }
 function syncOrientation() {
